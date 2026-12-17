@@ -328,7 +328,7 @@ async def test_async_run_chat_log_uses_llm_custom_serializer():
     await async_run_chat_log(
         chat_log=cast(ChatLog, chat_log),
         client=cast(CodexClient, _Client()),
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         entity_id="conversation.codex",
         reasoning_effort="medium",
         reasoning_summary="auto",
@@ -401,7 +401,7 @@ async def test_handle_message_uses_model_from_options(hass, mock_oauth_session):
         subentry_id="conversation_subentry_id",
         title="Codex Conversation",
         subentry_type="conversation",
-        data={CONF_MODEL: "gpt-5.4-mini"},
+        data={CONF_MODEL: "gpt-6.1-terra"},
     )
     entity = CodexConversationEntity(
         hass,
@@ -437,7 +437,7 @@ async def test_handle_message_uses_model_from_options(hass, mock_oauth_session):
         await entity._async_handle_message(user_input, chat_log)
 
     assert len(captured) == 1
-    assert captured[0].model == "gpt-5.4-mini"
+    assert captured[0].model == "gpt-6.1-terra"
 
 
 @pytest.mark.parametrize(
@@ -523,7 +523,7 @@ async def test_refresh_reauth_failure_starts_reauth(mock_config_entry):
                 chat_log=cast(ChatLog, chat_log),
                 client=cast(CodexClient, _Client()),
                 config_entry=mock_config_entry,
-                model="gpt-5.5",
+                model="gpt-6.2-sol",
                 entity_id="conversation.codex",
                 reasoning_effort="medium",
                 reasoning_summary="auto",
@@ -661,7 +661,7 @@ async def test_async_run_chat_log_appends_attachment_items(tmp_path):
     await async_run_chat_log(
         chat_log=cast(ChatLog, chat_log),
         client=cast(CodexClient, _Client()),
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         entity_id="conversation.codex",
         reasoning_effort="medium",
         reasoning_summary="auto",
@@ -699,7 +699,7 @@ async def test_async_run_chat_log_hardens_prompt_when_no_entities_exposed(monkey
     await async_run_chat_log(
         chat_log=cast(ChatLog, chat_log),
         client=cast(CodexClient, _Client()),
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         entity_id="conversation.codex",
         reasoning_effort="medium",
         reasoning_summary="auto",
@@ -732,7 +732,7 @@ async def test_async_run_chat_log_works_without_no_entities_prompt(monkeypatch):
     await async_run_chat_log(
         chat_log=cast(ChatLog, chat_log),
         client=cast(CodexClient, _Client()),
-        model="gpt-5.5",
+        model="gpt-6.2-sol",
         entity_id="conversation.codex",
         reasoning_effort="medium",
         reasoning_summary="auto",

@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigSubentry
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+import voluptuous as vol
 
 from custom_components.codex_conversation.codex_api.requests import CodexRequest
 from custom_components.codex_conversation.config_flow import (
@@ -17,11 +18,50 @@ from custom_components.codex_conversation.const import (
     DOMAIN,
 )
 
-GPT6_MODELS = ["gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-6.1-sol"]
+GPT6_MODELS = [
+    "gpt-6.3-astra",
+    "gpt-6.2-astra",
+    "gpt-6.2-sol",
+    "gpt-6.1-terra",
+    "gpt-6.1-sol",
+    "gpt-6-astra",
+    "gpt-6-sol",
+    "gpt-6-luna",
+]
 SUBENTRY_FLOWS = [
     (CodexConversationSubentryFlow, "conversation"),
     (CodexAITaskSubentryFlow, "ai_task_data"),
 ]
+
+
+@pytest.mark.parametrize(
+    "model",
+    [
+        "gpt-5.6-sol",
+        "gpt-5.6-terra",
+        "gpt-5.5",
+        "gpt-5.4",
+        "gpt-5.4-mini",
+        "gpt-5.3-codex-spark",
+    ],
+)
+@pytest.mark.parametrize(("flow_class", "subentry_type"), SUBENTRY_FLOWS)
+async def test_retired_model_requires_replacement(
+    hass, flow_class, subentry_type, model
+):
+    """Offer a valid default when editing a retired model and reject reselection."""
+    flow = flow_class()
+    flow.hass = hass
+    flow.handler = ("test_entry", subentry_type)
+    flow.context = {"source": "reconfigure"}
+    flow.options = {**flow._default_data, CONF_MODEL: model}
+
+    form = await flow.async_step_advanced()
+    schema = form["data_schema"]
+    with pytest.raises(vol.Invalid):
+        schema({CONF_MODEL: model})
+    assert schema({})[CONF_MODEL] == "gpt-6-luna"
+    assert schema({CONF_MODEL: "gpt-5.6-luna"})[CONF_MODEL] == "gpt-5.6-luna"
 
 
 @pytest.mark.parametrize("model", GPT6_MODELS)

@@ -282,13 +282,15 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
             data = {**self._init_data, **user_input}
             return self._finalize_subentry(data)
 
+        model = options.get(CONF_MODEL)
+
         return self.async_show_form(
             step_id="advanced",
             data_schema=vol.Schema(
                 {
                     vol.Required(
                         CONF_MODEL,
-                        default=options.get(CONF_MODEL, DEFAULT_MODEL),
+                        default=model if model in MODELS else DEFAULT_MODEL,
                     ): SelectSelector(SelectSelectorConfig(options=list(MODELS))),
                     vol.Required(
                         CONF_REASONING_EFFORT,
