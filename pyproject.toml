@@ -9,21 +9,20 @@ dependencies = []   # runtime deps are managed by Home Assistant itself
 [dependency-groups]
 dev = [
     { include-group = "test" },
-    "homeassistant==2026.3.4",  # Must match pytest-homeassistant-custom-component.
-    "hassil>=3.5.0,<4",
-    "home-assistant-intents>=2026.3.3,<2027",
-    "aiodiscover>=2.7.1,<3",
+    "homeassistant==2026.12.2",  # Must match pytest-homeassistant.
     "pre-commit>=4.5.1,<5",
     "ruff>=0.15.6,<0.16",
     "ty>=0.0.56,<0.1",
 ]
 test = [
+    # Home Assistant loads these separately for the conversation integration.
+    "gazetteer-matcher>=1.1.0,<2",
+    "hassil>=3.13.1,<4",
+    "home-assistant-intents>=2026.12.1,<2027",
     "pytest>=9.0.0,<10",
     "pytest-cov>=7.0.0,<8",
-    "pytest-mock>=3.12.0,<4",
-    "pytest-homeassistant-custom-component==0.13.320",
+    "pytest-homeassistant==2026.12.2",
     "pytest-asyncio>=1.3.0,<2",
-    "async-timeout>=5.0.1,<6",
 ]
 
 # ── Ruff (replaces flake8 + isort) ────────────────────────────────────────────
@@ -44,9 +43,11 @@ combine-as-imports = true
 # ── Pytest ─────────────────────────────────────────────────────────────────────
 
 [tool.pytest.ini_options]
-addopts = "-qq --cov=custom_components.codex_conversation"
+addopts = "-qq -p no:respx --cov=custom_components.codex_conversation"
+pythonpath = ["."]
 console_output_style = "count"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 # ── Coverage ───────────────────────────────────────────────────────────────────

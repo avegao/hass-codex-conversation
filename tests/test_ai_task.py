@@ -13,9 +13,9 @@ from homeassistant.components.conversation import (
     UserContent,
 )
 from homeassistant.config_entries import ConfigSubentry
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ServiceValidationError
+import probatio
 import pytest
-import voluptuous as vol
 
 from custom_components.codex_conversation.ai_task import (
     CodexAITaskEntity,
@@ -81,7 +81,7 @@ async def test_generate_data_parses_json_result(mock_ai_task_entity):
     )
     chat_log.conversation_id = "conv-2"
     task = MagicMock(spec=ai_task_component.GenDataTask)
-    task.structure = vol.Schema({vol.Required("answer"): str})
+    task.structure = probatio.Schema({probatio.Required("answer"): str})
     task.name = "extract"
 
     async def fake_stream(request):
@@ -175,7 +175,11 @@ async def test_ai_task_rejects_attachments_when_entity_does_not_support_them(has
         get_entity=lambda entity_id: entity
     )
 
-    with pytest.raises(HomeAssistantError, match="does not support attachments"):
+    hass.data[ai_task_module.DATA_PREFERENCES] = SimpleNamespace(
+        gen_data_entity_id=None
+    )
+
+    with pytest.raises(ServiceValidationError) as exc_info:
         await ai_task_module.async_generate_data(
             hass,
             task_name="describe",
@@ -183,12 +187,16 @@ async def test_ai_task_rejects_attachments_when_entity_does_not_support_them(has
             instructions="Describe this image",
             attachments=[{"path": "/tmp/sample.png", "mime_type": "image/png"}],
         )
+    assert exc_info.value.translation_domain == "ai_task"
+    assert exc_info.value.translation_key == "attachments_not_supported"
 
 
 def test_format_structure_instruction():
     """The structured output helper should request JSON-only output."""
     task = MagicMock(spec=ai_task_component.GenDataTask)
-    task.structure = vol.Schema({vol.Required("name"): str, vol.Optional("age"): int})
+    task.structure = probatio.Schema(
+        {probatio.Required("name"): str, probatio.Optional("age"): int}
+    )
 
     instruction = _format_structure_instruction(task)
 

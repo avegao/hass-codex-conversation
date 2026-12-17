@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigSubentry
+import probatio
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-import voluptuous as vol
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.codex_conversation.codex_api.requests import CodexRequest
 from custom_components.codex_conversation.config_flow import (
@@ -58,7 +58,7 @@ async def test_retired_model_requires_replacement(
 
     form = await flow.async_step_advanced()
     schema = form["data_schema"]
-    with pytest.raises(vol.Invalid):
+    with pytest.raises(probatio.Invalid):
         schema({CONF_MODEL: model})
     assert schema({})[CONF_MODEL] == "gpt-6-luna"
     assert schema({CONF_MODEL: "gpt-5.6-luna"})[CONF_MODEL] == "gpt-5.6-luna"

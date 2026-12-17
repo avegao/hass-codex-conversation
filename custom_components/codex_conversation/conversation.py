@@ -67,12 +67,6 @@ from .transform import (
 _LOGGER = logging.getLogger(__name__)
 
 MAX_TOOL_ITERATIONS = 10
-NO_EXPOSED_ENTITIES_SUFFIX = (
-    "If the user asks a general knowledge question or makes casual conversation, "
-    "answer normally in plain text and do not mention missing tools, entities, or "
-    "integration limitations. Only mention exposing entities in Home Assistant when "
-    "the user is explicitly trying to control or inspect their home devices."
-)
 
 
 # ── Platform setup ─────────────────────────────────────────────────────────────
@@ -214,9 +208,7 @@ async def async_run_chat_log(
 ) -> None:
     """Execute a ChatLog against the Codex Responses API."""
     llm_api = chat_log.llm_api
-    custom_serializer = (
-        getattr(llm_api, "custom_serializer", None) if llm_api is not None else None
-    )
+    custom_serializer = llm_api.custom_serializer if llm_api is not None else None
     tools = (
         [
             format_tool(tool, custom_serializer=custom_serializer)
@@ -226,17 +218,6 @@ async def async_run_chat_log(
         else []
     )
     instructions = extract_instructions(chat_log)
-    no_entities_prompt = getattr(llm, "NO_ENTITIES_PROMPT", None)
-    if (
-        llm_api is not None
-        and no_entities_prompt is not None
-        and llm_api.api_prompt == no_entities_prompt
-    ):
-        instructions = (
-            f"{instructions}\n\n{NO_EXPOSED_ENTITIES_SUFFIX}"
-            if instructions
-            else NO_EXPOSED_ENTITIES_SUFFIX
-        )
     if instructions_suffix:
         instructions = (
             f"{instructions}\n\n{instructions_suffix}"

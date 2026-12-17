@@ -20,7 +20,7 @@ from homeassistant.config_entries import ConfigSubentry
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_entry_oauth2_flow, llm, selector
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.codex_conversation.codex_api import (
     CodexApiError,
@@ -40,7 +40,6 @@ from custom_components.codex_conversation.const import (
     DOMAIN,
 )
 from custom_components.codex_conversation.conversation import (
-    NO_EXPOSED_ENTITIES_SUFFIX,
     _events_to_deltas,
     async_run_chat_log,
 )
@@ -190,9 +189,7 @@ def test_build_input_items_tool_result():
     assert len(items) == 1
     assert items[0]["type"] == "function_call_output"
     assert items[0]["call_id"] == "call_1"
-    expected = {"success": True}
-    if hasattr(llm, "ToolResult"):
-        expected = {"data": expected, "error": False}
+    expected = {"data": {"success": True}, "error": False}
     assert json.loads(items[0]["output"]) == expected
 
 
@@ -209,9 +206,8 @@ def test_build_input_items_tool_result_with_date_value():
     )
     items = build_input_items(chat_log)
     output = json.loads(items[0]["output"])
-    if hasattr(llm, "ToolResult"):
-        assert output["error"] is False
-        output = output["data"]
+    assert output["error"] is False
+    output = output["data"]
     assert output["today"] == "2026-03-03"
 
 
@@ -242,9 +238,7 @@ def test_build_input_items_full_conversation():
     assert items[0]["role"] == "user"
     assert items[-1]["role"] == "assistant"
     assert items[1]["call_id"] == items[2]["call_id"] == "c1"
-    expected = {"time": "15:00"}
-    if hasattr(llm, "ToolResult"):
-        expected = {"data": expected, "error": False}
+    expected = {"data": {"time": "15:00"}, "error": False}
     assert json.loads(items[2]["output"]) == expected
 
 
@@ -271,12 +265,12 @@ def test_json_default_fallback_to_str():
 
 
 def test_format_tool():
-    import voluptuous as vol
+    import probatio
 
     tool = MagicMock(spec=llm.Tool)
     tool.name = "turn_on"
     tool.description = "Turn on a device"
-    tool.parameters = vol.Schema({vol.Required("entity_id"): str})
+    tool.parameters = probatio.Schema({probatio.Required("entity_id"): str})
 
     result = format_tool(tool)
 
@@ -288,12 +282,12 @@ def test_format_tool():
 
 
 def test_format_tool_empty_description():
-    import voluptuous as vol
+    import probatio
 
     tool = MagicMock(spec=llm.Tool)
     tool.name = "ping"
     tool.description = None
-    tool.parameters = vol.Schema({})
+    tool.parameters = probatio.Schema({})
 
     result = format_tool(tool)
     assert result["description"] == ""
@@ -301,7 +295,7 @@ def test_format_tool_empty_description():
 
 async def test_async_run_chat_log_uses_llm_custom_serializer():
     """Tool schemas must use the serializer supplied by Home Assistant."""
-    import voluptuous as vol
+    import probatio
 
     captured_requests: list = []
 
@@ -313,8 +307,12 @@ async def test_async_run_chat_log_uses_llm_custom_serializer():
     tool = MagicMock(spec=llm.Tool)
     tool.name = "set_brightness"
     tool.description = "Set brightness"
-    tool.parameters = vol.Schema(
-        {vol.Required("brightness"): selector.NumberSelector({"min": 0, "max": 100})}
+    tool.parameters = probatio.Schema(
+        {
+            probatio.Required("brightness"): selector.NumberSelector(
+                {"min": 0, "max": 100}
+            )
+        }
     )
     chat_log = make_chat_log(
         [UserContent(content="Set the brightness")],
@@ -345,6 +343,7 @@ async def test_async_run_chat_log_uses_llm_custom_serializer():
             }
         },
         "required": ["brightness"],
+        "additionalProperties": False,
     }
 
 
@@ -606,9 +605,7 @@ async def test_handle_message_tool_call_loop(mock_entity):
         "function_call_output",
     ]
     assert requests[1].input[1]["call_id"] == requests[1].input[2]["call_id"] == "c1"
-    expected = {"time": "15:00"}
-    if hasattr(llm, "ToolResult"):
-        expected = {"data": expected, "error": False}
+    expected = {"data": {"time": "15:00"}, "error": False}
     assert json.loads(requests[1].input[2]["output"]) == expected
 
 
@@ -673,47 +670,8 @@ async def test_async_run_chat_log_appends_attachment_items(tmp_path):
     assert any(item["type"] == "input_image" for item in content)
 
 
-async def test_async_run_chat_log_hardens_prompt_when_no_entities_exposed(monkeypatch):
-    """General questions should not get a meta limitation response."""
-    legacy_no_entities_prompt = (
-        "Only if the user wants to control a device, tell them to expose entities "
-        "to their voice assistant in Home Assistant."
-    )
-    monkeypatch.setattr(
-        llm, "NO_ENTITIES_PROMPT", legacy_no_entities_prompt, raising=False
-    )
-    captured_requests: list = []
-
-    class _Client:
-        async def stream(self, request):
-            captured_requests.append(request)
-            yield OutputTextDelta(delta="done", content_index=0)
-
-    chat_log = make_chat_log([UserContent(content="Tell me a joke")])
-    chat_log.content.insert(0, SystemContent(content="You are a voice assistant."))
-    chat_log.llm_api = MagicMock(
-        api_prompt=legacy_no_entities_prompt,
-        tools=[],
-    )
-
-    await async_run_chat_log(
-        chat_log=cast(ChatLog, chat_log),
-        client=cast(CodexClient, _Client()),
-        model="gpt-6.2-sol",
-        entity_id="conversation.codex",
-        reasoning_effort="medium",
-        reasoning_summary="auto",
-        text_verbosity="medium",
-    )
-
-    assert len(captured_requests) == 1
-    assert NO_EXPOSED_ENTITIES_SUFFIX in captured_requests[0].instructions
-
-
-async def test_async_run_chat_log_works_without_no_entities_prompt(monkeypatch):
-    """The request must work when newer HA versions remove the old constant."""
-    monkeypatch.delattr(llm, "NO_ENTITIES_PROMPT", raising=False)
-
+async def test_async_run_chat_log_preserves_system_instructions():
+    """Use the system instructions provided by the current Home Assistant chat log."""
     captured_requests: list = []
 
     class _Client:
@@ -726,7 +684,7 @@ async def test_async_run_chat_log_works_without_no_entities_prompt(monkeypatch):
             SystemContent(content="You are a voice assistant."),
             UserContent(content="Tell me a joke"),
         ],
-        llm_api=SimpleNamespace(api_prompt="", tools=[]),
+        llm_api=SimpleNamespace(api_prompt="", tools=[], custom_serializer=None),
     )
 
     await async_run_chat_log(

@@ -26,7 +26,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     TemplateSelector,
 )
-import voluptuous as vol
+import probatio
 
 from .codex_api.auth import VERIFICATION_URL, CodexDeviceFlow, OAuthToken
 from .const import (
@@ -81,7 +81,7 @@ class CodexConversationConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_show_form(
                 step_id="user",
                 errors={"base": "token_exchange_failed"},
-                data_schema=vol.Schema({}),
+                data_schema=probatio.Schema({}),
             )
 
         return await self.async_step_activate()
@@ -99,7 +99,7 @@ class CodexConversationConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is None:
             return self.async_show_form(
                 step_id="reauth_confirm",
-                data_schema=vol.Schema({}),
+                data_schema=probatio.Schema({}),
             )
 
         return await self.async_step_user()
@@ -243,7 +243,7 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
                 for api in llm.async_get_apis(self.hass)
             ]
             step_schema: dict = {
-                vol.Optional(
+                probatio.Optional(
                     CONF_PROMPT,
                     description={
                         "suggested_value": options.get(
@@ -251,26 +251,28 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
                         )
                     },
                 ): TemplateSelector(),
-                vol.Optional(CONF_LLM_HASS_API): SelectSelector(
+                probatio.Optional(CONF_LLM_HASS_API): SelectSelector(
                     SelectSelectorConfig(
                         options=cast(list[SelectOptionDict] | list[str], hass_apis),
                         multiple=True,
                     )
                 ),
-                vol.Required(
+                probatio.Required(
                     CONF_RECOMMENDED,
                     default=options.get(CONF_RECOMMENDED, True),
                 ): bool,
             }
         else:
             step_schema = {
-                vol.Required(
+                probatio.Required(
                     CONF_RECOMMENDED,
                     default=options.get(CONF_RECOMMENDED, True),
                 ): bool,
             }
 
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(step_schema))
+        return self.async_show_form(
+            step_id="init", data_schema=probatio.Schema(step_schema)
+        )
 
     async def async_step_advanced(
         self, user_input: dict[str, Any] | None = None
@@ -286,13 +288,13 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
 
         return self.async_show_form(
             step_id="advanced",
-            data_schema=vol.Schema(
+            data_schema=probatio.Schema(
                 {
-                    vol.Required(
+                    probatio.Required(
                         CONF_MODEL,
                         default=model if model in MODELS else DEFAULT_MODEL,
                     ): SelectSelector(SelectSelectorConfig(options=list(MODELS))),
-                    vol.Required(
+                    probatio.Required(
                         CONF_REASONING_EFFORT,
                         default=options.get(
                             CONF_REASONING_EFFORT, RECOMMENDED_REASONING_EFFORT
@@ -300,7 +302,7 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
                     ): SelectSelector(
                         SelectSelectorConfig(options=["low", "medium", "high"])
                     ),
-                    vol.Required(
+                    probatio.Required(
                         CONF_REASONING_SUMMARY,
                         default=options.get(
                             CONF_REASONING_SUMMARY, RECOMMENDED_REASONING_SUMMARY
@@ -310,7 +312,7 @@ class _BaseCodexSubentryFlow(ConfigSubentryFlow):
                             options=["auto", "short", "detailed", "off"]
                         )
                     ),
-                    vol.Required(
+                    probatio.Required(
                         CONF_TEXT_VERBOSITY,
                         default=options.get(
                             CONF_TEXT_VERBOSITY, RECOMMENDED_TEXT_VERBOSITY

@@ -23,7 +23,7 @@ This integration reuses the same authenticated Codex backend flow and exposes it
 
 | Requirement | Details |
 | --- | --- |
-| Home Assistant | 2026.2.0 or newer |
+| Home Assistant | 2026.12.0 or newer |
 | Subscription | ChatGPT Plus or Pro |
 
 ## Installation
@@ -130,7 +130,9 @@ Home Assistant-specific glue lives outside that client package:
 
 ## Development
 
-The repository setup has been aligned with a more modern HACS integration blueprint style.
+Development and CI use the Home Assistant and `pytest-homeassistant` versions
+locked in `uv.lock`. Update both pins together in `pyproject.toml` and run
+`uv lock`. The version in `hacs.json` is the minimum supported release.
 
 ### Local Bootstrap
 
