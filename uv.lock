@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14.2"
 
 [[package]]
@@ -1020,27 +1020,27 @@ test = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aiodiscover", specifier = ">=1.6.0" },
-    { name = "async-timeout" },
-    { name = "hassil", specifier = ">=3.5.0" },
-    { name = "home-assistant-intents", specifier = ">=2026.3.3" },
+    { name = "aiodiscover", specifier = ">=2.7.1,<3" },
+    { name = "async-timeout", specifier = ">=5.0.1,<6" },
+    { name = "hassil", specifier = ">=3.5.0,<4" },
+    { name = "home-assistant-intents", specifier = ">=2026.3.3,<2027" },
     { name = "homeassistant", specifier = "==2026.3.4" },
-    { name = "pre-commit" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
+    { name = "pre-commit", specifier = ">=4.5.1,<5" },
+    { name = "pytest", specifier = ">=9.0.0,<10" },
+    { name = "pytest-asyncio", specifier = ">=1.3.0,<2" },
+    { name = "pytest-cov", specifier = ">=7.0.0,<8" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.320" },
-    { name = "pytest-mock" },
-    { name = "ruff", specifier = ">=0.9.0" },
-    { name = "ty", specifier = ">=0.0.1a19" },
+    { name = "pytest-mock", specifier = ">=3.12.0,<4" },
+    { name = "ruff", specifier = ">=0.15.6,<0.16" },
+    { name = "ty", specifier = ">=0.0.56,<0.1" },
 ]
 test = [
-    { name = "async-timeout" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
+    { name = "async-timeout", specifier = ">=5.0.1,<6" },
+    { name = "pytest", specifier = ">=9.0.0,<10" },
+    { name = "pytest-asyncio", specifier = ">=1.3.0,<2" },
+    { name = "pytest-cov", specifier = ">=7.0.0,<8" },
     { name = "pytest-homeassistant-custom-component", specifier = "==0.13.320" },
-    { name = "pytest-mock" },
+    { name = "pytest-mock", specifier = ">=3.12.0,<4" },
 ]
 
 [[package]]
