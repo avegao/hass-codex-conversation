@@ -43,6 +43,17 @@ def mock_ai_task_entity(
     return entity
 
 
+async def test_device_info(
+    mock_ai_task_entity, mock_config_entry, mock_ai_task_subentry
+):
+    """Expose the configured model and device identity to Home Assistant."""
+    info = mock_ai_task_entity.device_info
+    assert info.identifiers == {(DOMAIN, mock_config_entry.entry_id)}
+    assert info.name == "OpenAI Codex"
+    assert info.manufacturer == "OpenAI"
+    assert info.model == mock_ai_task_subentry.data["model"]
+
+
 async def test_generate_data_returns_text_result(mock_ai_task_entity):
     """The entity should return plain text when no structure is requested."""
     chat_log = make_chat_log(

@@ -10,7 +10,7 @@ from homeassistant.components import ai_task, conversation
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_entry_oauth2_flow
+from homeassistant.helpers import config_entry_oauth2_flow, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util.json import json_loads
@@ -73,20 +73,16 @@ class CodexAITaskEntity(ai_task.AITaskEntity):
             ai_task.AITaskEntityFeature.GENERATE_DATA
             | ai_task.AITaskEntityFeature.SUPPORT_ATTACHMENTS
         )
+        self._attr_device_info = dr.DeviceInfo(
+            identifiers={(DOMAIN, entry.entry_id)},
+            name="OpenAI Codex",
+            manufacturer="OpenAI",
+            model=self._options.get(CONF_MODEL, DEFAULT_MODEL),
+        )
 
     @property
     def _options(self) -> Any:
         return self._subentry.data
-
-    @property
-    def device_info(self) -> dict:
-        """Return the device info."""
-        return {
-            "identifiers": {(DOMAIN, self._entry.entry_id)},
-            "name": "OpenAI Codex",
-            "manufacturer": "OpenAI",
-            "model": self._options.get(CONF_MODEL, DEFAULT_MODEL),
-        }
 
     async def _async_generate_data(
         self,

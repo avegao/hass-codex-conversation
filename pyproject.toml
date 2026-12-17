@@ -11,8 +11,8 @@ dev = [
     { include-group = "test" },
     "homeassistant==2026.12.2",  # Must match pytest-homeassistant.
     "pre-commit>=4.5.1,<5",
-    "ruff>=0.15.6,<0.16",
-    "ty>=0.0.56,<0.1",
+    "ruff>=0.17.7,<0.18",
+    "ty>=1.4.0,<2",
 ]
 test = [
     # Home Assistant loads these separately for the conversation integration.
